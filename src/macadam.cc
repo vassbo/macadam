@@ -598,8 +598,11 @@ napi_value getDeviceInfo(napi_env env, napi_callback_info info) {
     }
     param = nullptr;
 
-    // Query the DeckLink for its attributes interface
+    // Query the DeckLink for its attributes interface (with fallback to v10_11 for older drivers)
     hresult = deckLink->QueryInterface(IID_IDeckLinkAttributes, (void**)&deckLinkAttributes);
+    if (hresult != S_OK) {
+      hresult = deckLink->QueryInterface(IID_IDeckLinkAttributes_v10_11, (void**)&deckLinkAttributes);
+    }
     if (hresult == S_OK) {
       bool supported;
       #ifdef WIN32

@@ -20,8 +20,6 @@
 #include <stdio.h>
 #include <string>
 #include "DeckLinkAPI.h"
-#define IDeckLinkAttributes IDeckLinkProfileAttributes
-#define IID_IDeckLinkAttributes IID_IDeckLinkProfileAttributes
 
 #ifdef WIN32
 #define BMDDisplayModeSupport BOOL
@@ -33,7 +31,24 @@
 #define bmdDisplayModeSupported true
 #include "DeckLinkAPIConfiguration_v10_11.h"
 #include "DeckLinkAPI_v10_11.h"
+#include "DeckLinkAPI_v15_3_1.h"
+#include "DeckLinkAPIConfiguration_v15_3_1.h"
+#include "DeckLinkAPIVideoInput_v15_3_1.h"
+#include "DeckLinkAPIVideoOutput_v15_3_1.h"
 #endif
+
+// Use v15_3_1 interfaces for backwards compatibility with Desktop Video <= 15.3.1
+// (Desktop Video 16.0+ also implements all v15_3_1 interfaces)
+#define IDeckLinkAttributes IDeckLinkProfileAttributes_v15_3_1
+#define IID_IDeckLinkAttributes IID_IDeckLinkProfileAttributes_v15_3_1
+#define IDeckLinkConfiguration IDeckLinkConfiguration_v15_3_1
+#define IID_IDeckLinkConfiguration IID_IDeckLinkConfiguration_v15_3_1
+#define IDeckLinkOutput IDeckLinkOutput_v15_3_1
+#define IID_IDeckLinkOutput IID_IDeckLinkOutput_v15_3_1
+#define IDeckLinkInput IDeckLinkInput_v15_3_1
+#define IID_IDeckLinkInput IID_IDeckLinkInput_v15_3_1
+#define IDeckLinkVideoBuffer IDeckLinkVideoBuffer_v15_3_1
+#define IID_IDeckLinkVideoBuffer IID_IDeckLinkVideoBuffer_v15_3_1
 
 #define bmdDeckLinkConfigDuplexMode (BMDDeckLinkConfigurationID) bmdDeckLinkConfigDuplexMode_v10_11
 #define BMDDeckLinkSupportsFullDuplex (BMDDeckLinkAttributeID) BMDDeckLinkSupportsFullDuplex_v10_11
