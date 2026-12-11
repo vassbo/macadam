@@ -44,6 +44,7 @@
 #define PLAYBACK_PROMISE_H
 
 #include <atomic>
+#include <cstring>
 #include <unordered_map>
 
 #ifdef WIN32
@@ -102,7 +103,7 @@ struct playbackCarrier : carrier {
   }
 };
 
-struct macadamFrame : IDeckLinkVideoFrame {
+struct macadamFrame : public IDeckLinkVideoFrame, public IDeckLinkVideoBuffer {
   std::atomic<ULONG> refCount{1};
   int32_t width;
   int32_t height;
@@ -135,8 +136,28 @@ struct macadamFrame : IDeckLinkVideoFrame {
     // TODO Consider implementing this
     return E_FAIL;
   }
-  HRESULT GetBytes (void **buffer) { *buffer = data; return S_OK; };
-  HRESULT	QueryInterface (REFIID iid, LPVOID *ppv) { return E_NOINTERFACE; }
+  // IDeckLinkVideoBuffer
+  HRESULT GetBytes (void **buffer) override { *buffer = data; return S_OK; };
+  HRESULT StartAccess (BMDBufferAccessFlags flags) override { return S_OK; };
+  HRESULT EndAccess (BMDBufferAccessFlags flags) override { return S_OK; };
+
+  HRESULT QueryInterface (REFIID iid, LPVOID *ppv) override {
+    if (ppv == nullptr) {
+      return E_INVALIDARG;
+    }
+    *ppv = nullptr;
+    if (memcmp(&iid, &IID_IDeckLinkVideoFrame, sizeof(iid)) == 0) {
+      *ppv = static_cast<IDeckLinkVideoFrame*>(this);
+      AddRef();
+      return S_OK;
+    }
+    if (memcmp(&iid, &IID_IDeckLinkVideoBuffer, sizeof(iid)) == 0) {
+      *ppv = static_cast<IDeckLinkVideoBuffer*>(this);
+      AddRef();
+      return S_OK;
+    }
+    return E_NOINTERFACE;
+  }
   ULONG AddRef() { return ++refCount; };
   ULONG Release() {
     ULONG count = --refCount;
